@@ -22,6 +22,7 @@ svg{display:block}
 #login form{width:min(460px,100%);background:#fff;border-radius:18px;padding:28px;box-shadow:0 8px 30px #5a5a2a2e}
 #login h1{margin:0 0 4px;font-size:28px;line-height:1.15}
 #login p{margin:0 0 16px;color:var(--mut)}
+#login .de{display:flex;gap:8px;margin:0 0 16px}.de a{flex:1;text-align:center;padding:10px;border:1px solid #a9c77c;border-radius:9px;text-decoration:none;color:#3c5a14;font-weight:600}.de a[aria-current]{background:var(--g);color:#fff;border-color:var(--g)}
 #login label{display:block;font-weight:600;margin-bottom:12px}
 #login input{display:block;width:100%;height:46px;margin-top:4px;border:1px solid #c9d0c2;border-radius:10px;padding:0 12px;font-size:16px;font-weight:400;background:#fff}
 #login ul{margin:0 0 18px;padding-left:20px}
@@ -31,7 +32,8 @@ svg{display:block}
 #err{color:var(--red);font-weight:600;margin:10px 0 0}
 </style>
 <section id="login"><form id="f">
-<h1>Thi thử HSK 3</h1><p>Đề số 2 · 70 câu · 80 phút</p>
+<h1>Thi thử HSK 3</h1><p><b data-ten></b> · 70 câu · 80 phút</p>
+<nav class="de" aria-label="Chọn đề"><a href="../de-thi-1/" data-de="1">Test 1</a><a href="../de-thi-2/" data-de="2">Test 2</a></nav>
 <label>Họ và tên<input id="ten" autocomplete="name" maxlength="60" required></label>
 <label>Ngày sinh (không bắt buộc)<input id="ns" placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric"></label>
 <label>Email (không bắt buộc)<input id="em" type="email" maxlength="80"></label>
@@ -108,12 +110,12 @@ textarea{width:100%;min-height:4.6em;border:1px solid #a9b19f;border-radius:8px;
 @media(max-width:520px){#right{flex-wrap:wrap}#tools{flex:1 0 100%}#tools button{flex:1 1 0;font-size:12.5px}#tools small{display:none}#vol,#sub{flex:1}.card{padding:12px}.pics{grid-template-columns:1fr 1fr}.pics figure{padding:6px 8px}.pics img{height:calc(100px*var(--z))}}
 </style>
 <section id="exam" hidden>
-<header><span class="mark" aria-hidden="true">三</span>NEW HSK 3 - TEST 2</header>
+<header><span class="mark" aria-hidden="true">三</span><span data-ten></span></header>
 <aside id="side" class="col" aria-label="Danh sách câu"><div id="nav" lang="zh-CN"></div><button id="fold" aria-label="Thu gọn danh sách câu">‹</button></aside>
 <main id="mid" class="col"><div id="top"><b id="pt" lang="zh-CN"></b><div id="clk"><span id="cl"></span>&nbsp; <span id="tm" role="timer"></span><div class="bar"><i id="tb"></i></div></div></div><div id="q" lang="zh-CN" tabindex="-1"></div></main>
 <aside id="right" aria-label="Thông tin và công cụ">
 <div id="who"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M20 78q0-20 20-20t20 20z" fill="#8b8fb8"/><path d="M21 44V32a19 19 0 0 1 38 0v12q0 8-6 10H27q-6-2-6-10z" fill="#5a5f94"/><path d="M34 48h12v12q-6 6-12 0z" fill="#c9cbe0"/><ellipse cx="40" cy="39" rx="12" ry="15" fill="#dfe0ee"/><path d="M27 36q4-14 15-14 9 1 11 14-10-1-14-7-4 6-12 7z" fill="#5a5f94"/></svg>
-<dl><dt>Cấp độ thi:</dt><dd>NEW HSK 3 - TEST 2</dd><dt>Họ và tên:</dt><dd id="w1"></dd><dt>Ngày sinh:</dt><dd id="w2"></dd><dt>Email:</dt><dd id="w3"></dd></dl></div>
+<dl><dt>Cấp độ thi:</dt><dd data-ten></dd><dt>Họ và tên:</dt><dd id="w1"></dd><dt>Ngày sinh:</dt><dd id="w2"></dd><dt>Email:</dt><dd id="w3"></dd></dl></div>
 <div id="tools"><button data-d="rule">Quy định thi<small>Notice</small></button><button data-d="tip">Mẹo thi<small>Tips</small></button><button data-d="sheet">Phiếu trả lời<small>Answer sheet</small></button><button data-d="font">Cỡ chữ<small>Font size</small></button></div>
 <div id="vol"><div><label for="v"><b>Âm lượng</b></label><span id="vp">100%</span></div><input id="v" type="range" min="0" max="100" value="100"><p id="as"></p></div>
 <button id="sub">Nộp bài thi</button>
@@ -135,7 +137,7 @@ dialog{font-size:14px}dialog h2{margin:0 0 10px;font-size:18px}dialog li{margin-
 <script src="config.js"></script><script src="data.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),D=window.DE,L='ABCDEF',KEY='hsk3-de2-v1';
+const $=i=>document.getElementById(i),D=window.DE,L='ABCDEF',KEY=D.key;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // Thời gian từng phần (giây). Phần nghe gồm 25 phút audio + 5 phút kiểm tra đáp án.
 const SEC=[
@@ -244,15 +246,15 @@ function body(b){
  const five=[0,0,0,0,0];
  if(b===1)return head(pics(D.P1a)+ex('男：喂，请问张经理在吗？','女：他正在开会，您半个小时以后再打，好吗？（ <b>D</b> ）'))+r(five,n=>let_(n,6,'D'));
  if(b===6)return head(pics(D.P1b))+r(five,n=>let_(n,5));
- if(b===11)return head(ex('男：小王，帮我开一下门，好吗？谢谢！','女：没问题。您去超市了？买了这么多东西。','问：男的想让小王做什么？','A 开门 ✓&emsp; B 拿东西&emsp; C 去超市'))+r(D.L2,abc);
- if(b===21)return head(ex('这家店的面条儿做得很不错，特别是鸡蛋面，非常有名。你要不要来一碗？','问：这家店什么最有名？','A 鸡蛋面 ✓&emsp; B 羊肉&emsp; C 饺子'))+r(D.L3,abc);
+ if(b===11)return head(ex(...D.vd.nghe2))+r(D.L2,abc);
+ if(b===21)return head(ex(...D.vd.nghe3))+r(D.L3,abc);
  if(b===31)return head(sents(D.R1a)+ex('你知道怎么去国家图书馆吗？（ <b>E</b> ）'))+r(D.Q31,(n,t)=>tx(t)+let_(n,6,'E'));
  if(b===36)return head(sents(D.R1b))+r(D.Q36,(n,t)=>tx(t)+let_(n,5));
  if(b===41)return head(bank(D.W1)+ex('中间那双（ <b>E</b> ）是谁的？'))+r(D.Q41,(n,t)=>tx(gap(n,t))+let_(n,6,'E'));
  if(b===46)return head(bank(D.W2)+ex('A：明天放假，你打算干什么？','B：我要去办（ <b>D</b> ）。'))+r(D.Q46,(n,[x,y])=>tx('A：'+gap(n,x),'B：'+gap(n,y))+let_(n,6,'D'));
  if(b===51)return head(ex('您是来参加今天会议的吗？您来早了一点儿，现在才八点半。您先进来坐吧。','★ 会议最可能几点开始？','A 8:00&emsp; B 8:30&emsp; C 9:00 ✓'))+R3.map(o=>(o.qs.length>1?`<div class="card">${tx(`<b>${o.n}–${o.n+1}</b>`,o.t)}</div>`:'')+o.qs.map(([q,c],i)=>card(o.n+i,(o.qs.length>1?'':tx(o.t))+tx('★ '+q)+abc(o.n+i,c))).join('')).join('');
- if(b===61)return head(ex('请大家安（<ruby>静<rt>jìng</rt></ruby>）一点儿，现在开始上课了。')+'<p>Gõ một chữ Hán vào ô trống theo pinyin.</p>')+r(D.W61,(n,[x,p,y])=>tx(`${x}<ruby><input class="han" id="i${n}" data-n="${n}" value="${esc(S.a[n]||'')}" aria-label="Câu ${n}, pinyin ${p}" autocomplete="off"><rt>${p}</rt></ruby>${y}`));
- return head(`<div class="ex sen"><img src="img/sing.jpg" alt="Tranh ví dụ"><div><p>例如：<b>唱歌</b></p><p><u>他唱歌唱得很好听。</u></p></div></div>`)+r(D.W66,(n,[k,w])=>`<div class="sen"><img src="img/${k}.jpg" alt="Tranh câu ${n}"><div><label for="i${n}"><b>${w}</b></label><textarea id="i${n}" data-n="${n}" placeholder="Viết câu với từ này">${esc(S.a[n]||'')}</textarea></div></div>`);
+ if(b===61)return head(ex(D.vd.chu)+'<p>Gõ một chữ Hán vào ô trống theo pinyin.</p>')+r(D.W61,(n,[x,p,y])=>tx(`${x}<ruby><input class="han" id="i${n}" data-n="${n}" value="${esc(S.a[n]||'')}" aria-label="Câu ${n}, pinyin ${p}" autocomplete="off"><rt>${p}</rt></ruby>${y}`));
+ return head(`<div class="ex sen"><img src="img/${D.vd.cau[0]}.jpg" alt="Tranh ví dụ"><div><p>例如：<b>${D.vd.cau[1]}</b></p><p><u>${D.vd.cau[2]}</u></p></div></div>`)+r(D.W66,(n,[k,w])=>`<div class="sen"><img src="img/${k}.jpg" alt="Tranh câu ${n}"><div><label for="i${n}"><b>${w}</b></label><textarea id="i${n}" data-n="${n}" placeholder="Viết câu với từ này">${esc(S.a[n]||'')}</textarea></div></div>`);
 }
 $('q').addEventListener('change',e=>{if(e.target.type==='radio'){const n=+e.target.name.slice(1);S.a[n]=e.target.value;const g=$('g'+n);if(g)g.textContent=e.target.value;store()}});
 $('q').addEventListener('input',e=>{const n=e.target.dataset.n;if(n){S.a[n]=e.target.value;store()}});
@@ -298,13 +300,13 @@ function finish(auto){
 }
 function screen(k){
  const M={wait:['Đang gửi bài','Bài làm đang được gửi cho giáo viên. Đừng đóng trang này.'],ok:['Đã nộp bài','Giáo viên đã nhận được bài làm của bạn. Kết quả sẽ do giáo viên thông báo.'],bad:['Chưa gửi được bài','Bài làm vẫn được giữ trên máy này. Kiểm tra mạng rồi bấm Gửi lại.'],none:['Chưa gửi được bài','Trang chưa được nối với Drive của giáo viên. Bài làm vẫn được giữ trên máy này, bạn hãy báo cho giáo viên.']}[k];
- $('rb').innerHTML=`<div class="done"><h1>${M[0]}</h1><p>${M[1]}</p><dl><dt>Họ và tên</dt><dd>${esc(S.ten)}</dd><dt>Đề thi</dt><dd>NEW HSK 3 - TEST 2</dd><dt>Nộp lúc</dt><dd>${new Date(S.t1||Date.now()).toLocaleString('vi-VN')}</dd></dl>${k==='bad'||k==='none'?'<button class="main" data-send>Gửi lại</button>':k==='ok'?'<button class="ok" data-next>Thí sinh khác vào thi</button>':''}</div>`;
+ $('rb').innerHTML=`<div class="done"><h1>${M[0]}</h1><p>${M[1]}</p><dl><dt>Họ và tên</dt><dd>${esc(S.ten)}</dd><dt>Đề thi</dt><dd>${D.ten}</dd><dt>Nộp lúc</dt><dd>${new Date(S.t1||Date.now()).toLocaleString('vi-VN')}</dd></dl>${k==='bad'||k==='none'?'<button class="main" data-send>Gửi lại</button>':k==='ok'?'<button class="ok" data-next>Thí sinh khác vào thi</button>':''}</div>`;
 }
 async function send(){
  if(sending)return;const link=(window.LINK_NOP_BAI||'').trim();
  if(!link)return screen('none');
  sending=true;screen('wait');
- const all=[0,1,2].flatMap(nums),bai={id:S.id,de:'HSK3-DE2',ten:S.ten,ngaySinh:S.ns,email:S.em,batDau:S.t0,nopLuc:S.t1,traLoi:Object.fromEntries(all.map(n=>[n,String(S.a[n]||'').trim().slice(0,500)]))};
+ const all=[0,1,2].flatMap(nums),bai={id:S.id,de:D.ma,ten:S.ten,ngaySinh:S.ns,email:S.em,batDau:S.t0,nopLuc:S.t1,traLoi:Object.fromEntries(all.map(n=>[n,String(S.a[n]||'').trim().slice(0,500)]))};
  let ok=false;
  for(let i=0;i<3&&!ok;i++){
   if(i)await new Promise(r=>setTimeout(r,2500));
@@ -313,7 +315,9 @@ async function send(){
  sending=false;if(ok){S.sent=true;store()}screen(ok?'ok':'bad');
 }
 if(S&&S.done){finish(false)}else if(S){$('ten').value=S.ten;$('ns').value=S.ns;$('em').value=S.em}
-$('pp').textContent=PREP;load();
+$('pp').textContent=PREP;document.title='Thi thử HSK 3, '+D.ten.split(' - ')[1];
+document.querySelectorAll('[data-ten]').forEach(e=>e.textContent=D.ten);document.querySelector(`[data-de="${D.so}"]`)?.setAttribute('aria-current','page');
+load();
 window.addEventListener('beforeunload',e=>{if(S&&!S.sent)e.preventDefault()});
 }
 </script></body></html>
