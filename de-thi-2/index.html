@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
 <title>Thi thử HSK 3</title>
-<meta name="claude:search" content="Phòng thi thử HSK 3 trên máy, giao diện tiếng Việt. Người học nhập tên, nghe audio chạy một lần, rồi làm lần lượt phần nghe, đọc, viết với đồng hồ đếm ngược, đánh dấu sao, chỉnh cỡ chữ và xem kết quả. Nền xanh lá và be, ba cột như phần mềm thi trên máy. HSK mock test, exam simulator.">
+<meta name="claude:search" content="Phòng thi thử HSK 3 trên máy, giao diện tiếng Việt. Người học nhập tên, nghe audio chạy một lần, rồi làm lần lượt phần nghe, đọc, viết với đồng hồ đếm ngược, đánh dấu sao, chỉnh cỡ chữ và nộp bài cho giáo viên. Nền xanh lá và be, ba cột như phần mềm thi trên máy. HSK mock test, exam simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap">
 <style>
@@ -127,14 +127,12 @@ dialog{font-size:14px}dialog h2{margin:0 0 10px;font-size:18px}dialog li{margin-
 .fz{display:flex;align-items:center;justify-content:center;gap:18px;margin:18px 0}.fz button{width:64px;height:56px;border-radius:10px;border:1px solid #a9c77c;background:#fff;font-weight:700}.fz output{min-width:70px;text-align:center;font-size:20px;font-weight:700}
 #toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#2f3648;color:#fff;border-radius:10px;padding:12px 18px;z-index:9;font-weight:600;width:max-content;max-width:calc(100% - 32px)}
 #res{height:100%;overflow:auto;padding:28px 16px 50px}#res>div{max-width:940px;margin:auto}
-#res h1{font-size:32px;line-height:1.1;margin:0 0 4px}.sc{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0}.sc div{background:#fff;border-radius:13px;padding:14px 18px}.sc b{display:block;font-size:32px;line-height:1.2;color:#4c7414}
-.fl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.fl button[aria-pressed=true]{background:var(--g);color:#fff}
-.rv{background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:10px;overflow-wrap:anywhere}.rv p{margin:4px 0}.rv .no{color:var(--red);font-weight:700}.rv .yes{color:#4c7414;font-weight:700}.rv img{height:120px}.rv .t{color:#4b5347}
+#res h1{font-size:32px;line-height:1.1;margin:0 0 4px}.done{background:#fff;border-radius:16px;padding:28px;max-width:520px;margin:8vh auto 0}.done h1{font-size:28px!important}.done dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:18px 0 22px}.done dt{color:var(--mut)}.done dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 </style>
-<section id="res" hidden><div id="rb" lang="zh-CN"></div></section>
+<section id="res" hidden><div id="rb"></div></section>
 <dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
 
-<script src="data.js"></script>
+<script src="config.js"></script><script src="data.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),D=window.DE,L='ABCDEF',KEY='hsk3-de2-v1';
@@ -261,9 +259,8 @@ document.addEventListener('click',e=>{
  else if('fin'in d){$('dlg').close();finish(false)}
  else if(d.z){zoom(S.z+ +d.z);store();$('zo').textContent=Math.round(S.z*100)+'%'}
  else if(d.d)DL[d.d]();
- else if(d.fl)result(d.fl);
- else if('again'in d)dlg('<h2>Làm lại từ đầu?</h2><p>Bài làm và kết quả hiện tại sẽ bị xóa.</p><div class="act"><button class="ok" data-close>Giữ lại</button><button class="ok hot" data-wipe>Xóa và làm lại</button></div>');
- else if('wipe'in d){$('dlg').close();try{localStorage.removeItem(KEY)}catch(x){}$('ten').value=S.ten;$('ns').value=S.ns;$('em').value=S.em;S=null;fin=false;$('res').hidden=true;$('login').hidden=false;if(url)$('go').textContent='Vào thi'}
+ else if('send'in d)send();
+ else if('next'in d){if(!S.sent)return;try{localStorage.removeItem(KEY)}catch(x){}$('ten').value=$('ns').value=$('em').value='';S=null;fin=false;$('res').hidden=true;$('login').hidden=false;if(url)$('go').textContent='Vào thi'}
 });
 $('fold').onclick=()=>{const f=$('exam').classList.toggle('fold');$('fold').textContent=f?'›':'‹';$('fold').setAttribute('aria-label',f?'Mở danh sách câu':'Thu gọn danh sách câu')};
 function zoom(z){S.z=Math.min(1.8,Math.max(.8,Math.round(z*10)/10));document.documentElement.style.setProperty('--z',S.z)}
@@ -276,38 +273,39 @@ const X='<div class="act"><button class="ok" data-close>Đóng</button></div>';
 const has=n=>!!String(S.a[n]||'').trim();
 const nums=i=>SEC[i].p.flatMap(p=>p[1]).flatMap(([a,b])=>Array.from({length:b-a+1},(_,k)=>a+k));
 const DL={
- rule(){dlg('<h2>Quy định thi</h2><ul><li>Nghe 30 phút: 25 phút nghe và 5 phút kiểm tra đáp án.</li><li>Đọc 30 phút, viết 20 phút.</li><li>Bài nghe chạy một lần, không dừng và không nghe lại.</li><li>Trong một phần, bạn xem và sửa câu nào cũng được.</li><li>Hết giờ phần nào, bài tự chuyển sang phần sau. Phần cũ bị khóa.</li><li>Nộp bài là kết thúc cả bài thi.</li><li>Tải lại trang không làm đồng hồ dừng. Đoạn nghe đã qua không phát lại.</li></ul>'+X)},
+ rule(){dlg('<h2>Quy định thi</h2><ul><li>Nghe 30 phút: 25 phút nghe và 5 phút kiểm tra đáp án.</li><li>Đọc 30 phút, viết 20 phút.</li><li>Bài nghe chạy một lần, không dừng và không nghe lại.</li><li>Trong một phần, bạn xem và sửa câu nào cũng được.</li><li>Hết giờ phần nào, bài tự chuyển sang phần sau. Phần cũ bị khóa.</li><li>Nộp bài là kết thúc cả bài thi. Bài làm được gửi cho giáo viên, trang không hiện điểm và đáp án.</li><li>Tải lại trang không làm đồng hồ dừng. Đoạn nghe đã qua không phát lại.</li></ul>'+X)},
  tip(){dlg('<h2>Mẹo thi</h2><ul><li>Nghe: đọc trước đáp án trong lúc chờ câu tiếp theo.</li><li>Nghe: mỗi câu đọc hai lần. Lần đầu chọn đáp án, lần sau kiểm tra.</li><li>Đọc 31–50: làm câu chắc chắn trước để loại bớt lựa chọn.</li><li>Đọc 51–60: xem câu hỏi ★ trước rồi mới đọc đoạn văn.</li><li>Viết 66–70: câu ngắn mà đúng tốt hơn câu dài bị sai. Nhớ dùng từ đã cho.</li><li>Gặp câu khó, bấm sao rồi làm tiếp. Mở Phiếu trả lời để quay lại câu đó.</li></ul>'+X)},
  sheet(){const ns=nums(sec),k=ns.filter(has).length,gs=groups().filter(g=>S.s['g'+g[0]]);dlg(`<h2>Phiếu trả lời: ${SEC[sec].t}</h2><p>Đã làm ${k}/${ns.length} câu. Bấm vào số để tới câu đó.</p><div class="sheet">${ns.map(n=>`<button data-j="${n}" class="${has(n)?'d':''} ${S.s['q'+n]?'s':''}" aria-label="Câu ${n}, ${has(n)?'đã làm':'chưa làm'}${S.s['q'+n]?', có đánh dấu':''}">${n}</button>`).join('')}</div><p>Ô xanh là câu đã làm, ★ là câu đánh dấu.${gs.length?' Nhóm đánh dấu: '+gs.map(g=>g.join('-')).join(', ')+'.':''}</p>`+X)},
  font(){dlg(`<h2>Cỡ chữ</h2><div class="fz"><button data-z="-.1" aria-label="Chữ nhỏ hơn" style="font-size:16px">A−</button><output id="zo">${Math.round(S.z*100)}%</output><button data-z=".1" aria-label="Chữ to hơn" style="font-size:24px">A+</button></div>`+X)}
 };
 $('sub').onclick=()=>{const m=nums(sec).filter(n=>!has(n)).length,r=SEC.slice(sec+1).map(s=>s.vi.toLowerCase());dlg(`<h2>Nộp bài thi?</h2><p>${m?`Phần này còn ${m} câu chưa làm. `:''}${r.length?`Bạn chưa làm phần ${r.join(' và ')}. `:''}Nộp bài là kết thúc cả bài thi, không làm tiếp được.</p><div class="act"><button class="ok" data-close>Làm tiếp</button><button class="ok hot" data-fin>Nộp bài</button></div>`)};
 
-/* ---------- kết quả ---------- */
-function finish(auto){clearInterval(tick);S.done=true;store();au.pause();if($('dlg').open)$('dlg').close();$('exam').hidden=true;$('login').hidden=true;result('all');$('res').hidden=false;$('res').scrollTop=0;if(auto)toast('Hết giờ. Bài thi đã được nộp.')}
-const right=n=>String(S.a[n]||'').trim()===D.K[n];
-function opt(n,v){
- if(n<=10){const p=(n<6?D.P1a:D.P1b).find(x=>x[0]===v);return p?`${v} <img src="img/${p[1]}.jpg" alt="Tranh ${v}" style="height:60px;display:inline;vertical-align:middle">`:v}
- const i=L.indexOf(v);let a;
- if(n<=20)a=D.L2[n-11];else if(n<=30)a=D.L3[n-21];else if(n<=35)a=D.R1a;else if(n<=40)a=D.R1b;else if(n<=45)a=D.W1;else if(n<=50)a=D.W2;else if(n<=60){const o=R3.find(o=>n>=o.n&&n<o.n+o.qs.length);a=o.qs[n-o.n][1]}else return esc(v);
- return v+' '+a[i];
+/* ---------- nộp bài: chỉ gửi cho giáo viên, không hiện điểm hay đáp án ---------- */
+let sending=false;
+function finish(auto){
+ clearInterval(tick);if(!S.done){S.done=true;S.t1=Math.min(Date.now(),S.t0+ENDS[2]*1000);S.id=S.id||Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+ store();au.pause();if($('dlg').open)$('dlg').close();$('exam').hidden=true;$('login').hidden=true;$('res').hidden=false;
+ if(auto)toast('Hết giờ. Bài thi đã được nộp.');
+ S.sent?screen('ok'):send();
 }
-function ask(n){
- if(n<=30)return D.T[n].join('<br>');if(n<=35)return D.Q31[n-31];if(n<=40)return D.Q36[n-36];
- if(n<=45)return D.Q41[n-41];if(n<=50)return 'A：'+D.Q46[n-46][0]+'<br>B：'+D.Q46[n-46][1];
- if(n<=60){const o=R3.find(o=>n>=o.n&&n<o.n+o.qs.length);return o.t+'<br>★ '+o.qs[n-o.n][0]}
- const w=D.W61[n-61];return `${w[0]} ${w[1]} ${w[2]}`;
+function screen(k){
+ const M={wait:['Đang gửi bài','Bài làm đang được gửi cho giáo viên. Đừng đóng trang này.'],ok:['Đã nộp bài','Giáo viên đã nhận được bài làm của bạn. Kết quả sẽ do giáo viên thông báo.'],bad:['Chưa gửi được bài','Bài làm vẫn được giữ trên máy này. Kiểm tra mạng rồi bấm Gửi lại.'],none:['Chưa gửi được bài','Trang chưa được nối với Drive của giáo viên. Bài làm vẫn được giữ trên máy này, bạn hãy báo cho giáo viên.']}[k];
+ $('rb').innerHTML=`<div class="done"><h1>${M[0]}</h1><p>${M[1]}</p><dl><dt>Họ và tên</dt><dd>${esc(S.ten)}</dd><dt>Đề thi</dt><dd>NEW HSK 3 - TEST 2</dd><dt>Nộp lúc</dt><dd>${new Date(S.t1||Date.now()).toLocaleString('vi-VN')}</dd></dl>${k==='bad'||k==='none'?'<button class="main" data-send>Gửi lại</button>':k==='ok'?'<button class="ok" data-next>Thí sinh khác vào thi</button>':''}</div>`;
 }
-function result(f){
- const c=(a,b)=>{let k=0;for(let n=a;n<=b;n++)k+=right(n);return k},all=[0,1,2].flatMap(nums);
- const ls=all.filter(n=>f==='all'||(f==='bad'?n<=65&&!right(n):S.s['q'+n]||S.s['g'+SEC.flatMap(s=>s.p.flatMap(p=>p[1])).find(g=>n>=g[0]&&n<=g[1])[0]]));
- const B=(k,t)=>`<button class="ok" data-fl="${k}" aria-pressed="${f===k}">${t}</button>`;
- $('rb').innerHTML=`<h1>Kết quả bài thi</h1><p>${esc(S.ten)}, đúng ${c(1,65)}/65 câu chấm tự động. Câu 66–70 bạn tự so với câu mẫu.</p><div class="sc"><div>听力 Nghe<b>${c(1,30)}/30</b></div><div>阅读 Đọc<b>${c(31,60)}/30</b></div><div>书写 Viết chữ<b>${c(61,65)}/5</b></div></div><div class="fl">${B('all','Tất cả')}${B('bad','Câu sai')}${B('star','Câu đánh dấu sao')}<button class="ok" data-again>Làm lại từ đầu</button></div>`+(ls.map(n=>{
-  if(n>65){const[k,w]=D.W66[n-66];return `<div class="rv"><p><b>Câu ${n}</b> · ${w}</p><img src="img/${k}.jpg" alt="Tranh câu ${n}"><p>Bạn viết: ${has(n)?esc(S.a[n]):'chưa làm'}</p><p class="yes">Câu mẫu: ${D.S[n-66]}</p></div>`}
-  const ok=right(n);return `<div class="rv"><p><b>Câu ${n}</b> · <span class="${ok?'yes':'no'}">${ok?'Đúng':has(n)?'Sai':'Chưa làm'}</span></p><p class="t">${ask(n)}</p>${ok||!has(n)?'':`<p>Bạn chọn: ${opt(n,S.a[n])}</p>`}<p class="yes">Đáp án: ${opt(n,D.K[n])}</p></div>`}).join('')||'<p>Không có câu nào trong mục này.</p>');
+async function send(){
+ if(sending)return;const link=(window.LINK_NOP_BAI||'').trim();
+ if(!link)return screen('none');
+ sending=true;screen('wait');
+ const all=[0,1,2].flatMap(nums),bai={id:S.id,de:'HSK3-DE2',ten:S.ten,ngaySinh:S.ns,email:S.em,batDau:S.t0,nopLuc:S.t1,traLoi:Object.fromEntries(all.map(n=>[n,String(S.a[n]||'').trim().slice(0,500)]))};
+ let ok=false;
+ for(let i=0;i<3&&!ok;i++){
+  if(i)await new Promise(r=>setTimeout(r,2500));
+  try{const q=await fetch(link,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(bai)});ok=(await q.json()).status==='ok'}catch(e){}
+ }
+ sending=false;if(ok){S.sent=true;store()}screen(ok?'ok':'bad');
 }
 if(S&&S.done){finish(false)}else if(S){$('ten').value=S.ten;$('ns').value=S.ns;$('em').value=S.em}
 load();
-window.addEventListener('beforeunload',e=>{if(S&&!S.done)e.preventDefault()});
+window.addEventListener('beforeunload',e=>{if(S&&!S.sent)e.preventDefault()});
 }
 </script></body></html>
