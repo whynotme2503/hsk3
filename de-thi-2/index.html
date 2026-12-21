@@ -35,7 +35,7 @@ svg{display:block}
 <label>Họ và tên<input id="ten" autocomplete="name" maxlength="60" required></label>
 <label>Ngày sinh (không bắt buộc)<input id="ns" placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric"></label>
 <label>Email (không bắt buộc)<input id="em" type="email" maxlength="80"></label>
-<ul><li>Bấm vào thi là bài nghe chạy ngay, chỉ chạy một lần, không dừng hay tua lại.</li><li>Hết giờ mỗi phần, bài tự chuyển sang phần sau và không quay lại được.</li></ul>
+<ul><li>Bấm vào thi, bạn có <span id="pp">30</span> giây xem trước câu hỏi phần nghe.</li><li>Sau đó bài nghe tự chạy, chỉ một lần, không dừng hay tua lại.</li><li>Hết giờ mỗi phần, bài tự chuyển sang phần sau và không quay lại được.</li></ul>
 <div class="bar" aria-hidden="true"><i id="ld"></i></div>
 <button class="main" id="go" disabled>Đang tải bài nghe…</button><p id="err" role="alert" hidden></p>
 </form></section>
@@ -143,6 +143,8 @@ const SEC=[
  {t:'阅读',vi:'Đọc',d:1800,p:[['第一部分',[[31,35],[36,40]]],['第二部分',[[41,45],[46,50]]],['第三部分',[[51,60]]]]},
  {t:'书写',vi:'Viết',d:1200,p:[['第一部分',[[61,65]]],['第二部分',[[66,70]]]]}];
 const ENDS=[1800,3600,4800],AUD=1500;
+// Số giây xem trước câu hỏi nghe, chỉnh trong config.js. Không tính vào 30 phút nghe.
+const PREP=Number(window.GIAY_XEM_TRUOC??30);
 const IC=['<path d="M3 13v-2a7 7 0 0 1 14 0v2M3 12h3v6H4a1 1 0 0 1-1-1zM17 12h-3v6h2a1 1 0 0 0 1-1z"/>','<path d="M10 5C8 3.500 5 3.500 2 4v12c3-.5 6-.5 8 1 2-1.500 5-1.500 8-1V4c-3-.5-6-.5-8 1zm0 0v12"/>','<path d="M3 17l2-7 8-6 4 4-6 8zM3 17l6-6"/>'];
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.800 5.800 6.200.9-4.500 4.400 1.100 6.300L12 17.400 6.400 20.400l1.100-6.300L3 9.700l6.200-.9z"/></svg>';
 let S=null,sec=0,cur=null,fin=false,url=null,tick=0,closed={};
@@ -166,20 +168,22 @@ async function load(){
 const el=()=>(Date.now()-S.t0)/1000;
 const secAt=e=>e<ENDS[0]?0:e<ENDS[1]?1:e<ENDS[2]?2:3;
 function play(){
- const e=el();if(!S||S.done||e>=AUD-.5||sec!==0)return;
+ const e=el();if(!S||S.done||e<0||e>=AUD-.5||sec!==0)return;
  if(Math.abs(au.currentTime-e)>4)au.currentTime=e;
  au.play().then(()=>note()).catch(()=>{dlg('<h2>Bật lại bài nghe</h2><p>Trình duyệt đang chặn âm thanh. Đồng hồ vẫn chạy.</p><div class="act"><button class="ok hot" data-play>Bật âm thanh</button></div>')});
 }
 // Không cho dừng hay tua bằng phím media
 for(const a of['play','pause','stop','seekbackward','seekforward','seekto','previoustrack','nexttrack'])try{navigator.mediaSession.setActionHandler(a,()=>{})}catch(e){}
-au.addEventListener('pause',()=>{if(S&&!S.done&&sec===0&&!au.ended&&el()<AUD-1)setTimeout(play,150)});
+au.addEventListener('pause',()=>{if(S&&!S.done&&sec===0&&!au.ended&&el()>=0&&el()<AUD-1)setTimeout(play,150)});
 au.addEventListener('ended',()=>note());
-function note(){$('as').textContent=sec===0&&el()<AUD-.5?'Bài nghe đang chạy':sec===0?'Đã nghe xong, đang là giờ kiểm tra đáp án':'Phần nghe đã kết thúc'}
+function note(){$('as').textContent=el()<0?'Chưa phát, đang xem trước câu hỏi':sec===0&&el()<AUD-.5?'Bài nghe đang chạy':sec===0?'Đã nghe xong, đang là giờ kiểm tra đáp án':'Phần nghe đã kết thúc'}
 
 $('f').addEventListener('submit',ev=>{
  ev.preventDefault();
  if(!(S&&!S.done)){const ten=$('ten').value.trim();if(!ten){$('ten').focus();return}
-  S={t0:Date.now(),ten,ns:$('ns').value.trim(),em:$('em').value.trim(),a:{},s:{},z:1,v:100,done:false};au.currentTime=0}
+  S={t0:Date.now()+PREP*1000,ten,ns:$('ns').value.trim(),em:$('em').value.trim(),a:{},s:{},z:1,v:100,done:false};au.currentTime=0;
+  // Mở khóa âm thanh ngay lúc bấm nút, để hết giờ xem trước là tự phát được (iPhone cần bước này)
+  if(PREP>0){au.muted=true;au.play().then(()=>{if(el()<0){au.pause();au.currentTime=0}}).catch(()=>{}).finally(()=>{au.muted=false})}}
  store();start();
 });
 function start(){
@@ -189,8 +193,12 @@ function start(){
  sec=secAt(el());if(sec===3)return finish(true);
  cur=SEC[sec].p[0][1][0];draw();play();note();clearInterval(tick);tick=setInterval(clock,250);clock();
 }
+const label=()=>{$('cl').textContent=el()<0?'Bài nghe bắt đầu sau':`Câu ${cur[0]}-${cur[1]}`};
+let cho=false;
 function clock(){
  const e=el(),now=secAt(e);
+ if(e<0){cho=true;const k=Math.ceil(-e);$('tm').textContent=`${String(Math.floor(k/60)).padStart(2,'0')}:${String(k%60).padStart(2,'0')}`;$('tb').style.width=-e/PREP*100+'%';return}
+ if(cho){cho=false;label();play();note();toast('Bài nghe bắt đầu.')}
  if(now===3)return finish(true);
  if(now!==sec){const old=SEC[sec].vi;sec=now;au.pause();if($('dlg').open)$('dlg').close();cur=SEC[sec].p[0][1][0];draw();note();toast(`Hết giờ phần ${old}. Đã chuyển sang phần ${SEC[sec].vi}.`)}
  const left=Math.max(0,Math.ceil(ENDS[sec]-e)),m=Math.floor(left/60);
@@ -211,7 +219,7 @@ function nav(){
 }
 const groups=()=>SEC[sec].p.flatMap(p=>p[1]);
 function draw(){
- nav();$('pt').textContent=SEC[sec].p.find(p=>p[1].some(same))[0];$('cl').textContent=`Câu ${cur[0]}-${cur[1]}`;
+ nav();$('pt').textContent=SEC[sec].p.find(p=>p[1].some(same))[0];label();
  const gs=groups(),i=gs.findIndex(same);
  $('q').innerHTML=body(cur[0])+`<div class="nx">${i?`<button data-g="${gs[i-1][0]}">Câu ${gs[i-1][0]}-${gs[i-1][1]}</button>`:''}${i<gs.length-1?`<button data-g="${gs[i+1][0]}">Câu ${gs[i+1][0]}-${gs[i+1][1]}</button>`:''}</div>`;
  $("q").scrollTop=0;{const o=document.querySelector(".gr.on");if(o)$("nav").scrollLeft=o.offsetLeft-40}
@@ -273,7 +281,7 @@ const X='<div class="act"><button class="ok" data-close>Đóng</button></div>';
 const has=n=>!!String(S.a[n]||'').trim();
 const nums=i=>SEC[i].p.flatMap(p=>p[1]).flatMap(([a,b])=>Array.from({length:b-a+1},(_,k)=>a+k));
 const DL={
- rule(){dlg('<h2>Quy định thi</h2><ul><li>Nghe 30 phút: 25 phút nghe và 5 phút kiểm tra đáp án.</li><li>Đọc 30 phút, viết 20 phút.</li><li>Bài nghe chạy một lần, không dừng và không nghe lại.</li><li>Trong một phần, bạn xem và sửa câu nào cũng được.</li><li>Hết giờ phần nào, bài tự chuyển sang phần sau. Phần cũ bị khóa.</li><li>Nộp bài là kết thúc cả bài thi. Bài làm được gửi cho giáo viên, trang không hiện điểm và đáp án.</li><li>Tải lại trang không làm đồng hồ dừng. Đoạn nghe đã qua không phát lại.</li></ul>'+X)},
+ rule(){dlg(`<h2>Quy định thi</h2><ul><li>Trước khi nghe có ${PREP} giây xem trước câu hỏi, không tính vào giờ thi.</li><li>Nghe 30 phút: 25 phút nghe và 5 phút kiểm tra đáp án.</li><li>Đọc 30 phút, viết 20 phút.</li><li>Bài nghe chạy một lần, không dừng và không nghe lại.</li><li>Trong một phần, bạn xem và sửa câu nào cũng được.</li><li>Hết giờ phần nào, bài tự chuyển sang phần sau. Phần cũ bị khóa.</li><li>Nộp bài là kết thúc cả bài thi. Bài làm được gửi cho giáo viên, trang không hiện điểm và đáp án.</li><li>Tải lại trang không làm đồng hồ dừng. Đoạn nghe đã qua không phát lại.</li></ul>`+X)},
  tip(){dlg('<h2>Mẹo thi</h2><ul><li>Nghe: đọc trước đáp án trong lúc chờ câu tiếp theo.</li><li>Nghe: mỗi câu đọc hai lần. Lần đầu chọn đáp án, lần sau kiểm tra.</li><li>Đọc 31–50: làm câu chắc chắn trước để loại bớt lựa chọn.</li><li>Đọc 51–60: xem câu hỏi ★ trước rồi mới đọc đoạn văn.</li><li>Viết 66–70: câu ngắn mà đúng tốt hơn câu dài bị sai. Nhớ dùng từ đã cho.</li><li>Gặp câu khó, bấm sao rồi làm tiếp. Mở Phiếu trả lời để quay lại câu đó.</li></ul>'+X)},
  sheet(){const ns=nums(sec),k=ns.filter(has).length,gs=groups().filter(g=>S.s['g'+g[0]]);dlg(`<h2>Phiếu trả lời: ${SEC[sec].t}</h2><p>Đã làm ${k}/${ns.length} câu. Bấm vào số để tới câu đó.</p><div class="sheet">${ns.map(n=>`<button data-j="${n}" class="${has(n)?'d':''} ${S.s['q'+n]?'s':''}" aria-label="Câu ${n}, ${has(n)?'đã làm':'chưa làm'}${S.s['q'+n]?', có đánh dấu':''}">${n}</button>`).join('')}</div><p>Ô xanh là câu đã làm, ★ là câu đánh dấu.${gs.length?' Nhóm đánh dấu: '+gs.map(g=>g.join('-')).join(', ')+'.':''}</p>`+X)},
  font(){dlg(`<h2>Cỡ chữ</h2><div class="fz"><button data-z="-.1" aria-label="Chữ nhỏ hơn" style="font-size:16px">A−</button><output id="zo">${Math.round(S.z*100)}%</output><button data-z=".1" aria-label="Chữ to hơn" style="font-size:24px">A+</button></div>`+X)}
@@ -305,7 +313,7 @@ async function send(){
  sending=false;if(ok){S.sent=true;store()}screen(ok?'ok':'bad');
 }
 if(S&&S.done){finish(false)}else if(S){$('ten').value=S.ten;$('ns').value=S.ns;$('em').value=S.em}
-load();
+$('pp').textContent=PREP;load();
 window.addEventListener('beforeunload',e=>{if(S&&!S.sent)e.preventDefault()});
 }
 </script></body></html>
