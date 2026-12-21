@@ -22,7 +22,6 @@ svg{display:block}
 #login form{width:min(460px,100%);background:#fff;border-radius:18px;padding:28px;box-shadow:0 8px 30px #5a5a2a2e}
 #login h1{margin:0 0 4px;font-size:28px;line-height:1.15}
 #login p{margin:0 0 16px;color:var(--mut)}
-#login .de{display:flex;gap:8px;margin:0 0 16px}.de a{flex:1;text-align:center;padding:10px;border:1px solid #a9c77c;border-radius:9px;text-decoration:none;color:#3c5a14;font-weight:600}.de a[aria-current]{background:var(--g);color:#fff;border-color:var(--g)}
 #login label{display:block;font-weight:600;margin-bottom:12px}
 #login input{display:block;width:100%;height:46px;margin-top:4px;border:1px solid #c9d0c2;border-radius:10px;padding:0 12px;font-size:16px;font-weight:400;background:#fff}
 #login ul{margin:0 0 18px;padding-left:20px}
@@ -33,7 +32,6 @@ svg{display:block}
 </style>
 <section id="login"><form id="f">
 <h1>Thi thử HSK 3</h1><p><b data-ten></b> · 70 câu · 80 phút</p>
-<nav class="de" aria-label="Chọn đề"><a href="../de-thi-1/" data-de="1">Test 1</a><a href="../de-thi-2/" data-de="2">Test 2</a></nav>
 <label>Họ và tên<input id="ten" autocomplete="name" maxlength="60" required></label>
 <label>Ngày sinh (không bắt buộc)<input id="ns" placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric"></label>
 <label>Email (không bắt buộc)<input id="em" type="email" maxlength="80"></label>
@@ -316,7 +314,7 @@ async function send(){
 }
 if(S&&S.done){finish(false)}else if(S){$('ten').value=S.ten;$('ns').value=S.ns;$('em').value=S.em}
 $('pp').textContent=PREP;document.title='Thi thử HSK 3, '+D.ten.split(' - ')[1];
-document.querySelectorAll('[data-ten]').forEach(e=>e.textContent=D.ten);document.querySelector(`[data-de="${D.so}"]`)?.setAttribute('aria-current','page');
+document.querySelectorAll('[data-ten]').forEach(e=>e.textContent=D.ten);
 load();
 window.addEventListener('beforeunload',e=>{if(S&&!S.sent)e.preventDefault()});
 }
