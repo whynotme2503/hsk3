@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>Thi thử HSK 3</title>
+<meta name="claude:search" content="Phòng thi thử HSK 3 trên máy, giao diện tiếng Việt. Người học nhập tên, nghe audio chạy một lần, rồi làm lần lượt phần nghe, đọc, viết với đồng hồ đếm ngược, đánh dấu sao, chỉnh cỡ chữ và xem kết quả. Nền xanh lá và be, ba cột như phần mềm thi trên máy. HSK mock test, exam simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--g:#6f9c32;--g2:#7eb03f;--gl:#e2f1c9;--ink:#1d241b;--mut:#6a7168;--line:#e4e8df;--red:#c22525;--or:#f09a10;--z:1}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{color:var(--ink);font:13px/1.5 "Noto Sans","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow:hidden;
+background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .42 0 0 0 0 .25 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(100deg,#e9e3c4,#e6e6cf 45%,#cfdcbd)}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #2f6fd6;outline-offset:2px}
+[hidden]{display:none!important}
+svg{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#login,#res{font-size:15px}#login{height:100%;overflow:auto;display:grid;place-items:center;padding:20px 16px}
+#login form{width:min(460px,100%);background:#fff;border-radius:18px;padding:28px;box-shadow:0 8px 30px #5a5a2a2e}
+#login h1{margin:0 0 4px;font-size:28px;line-height:1.15}
+#login p{margin:0 0 16px;color:var(--mut)}
+#login label{display:block;font-weight:600;margin-bottom:12px}
+#login input{display:block;width:100%;height:46px;margin-top:4px;border:1px solid #c9d0c2;border-radius:10px;padding:0 12px;font-size:16px;font-weight:400;background:#fff}
+#login ul{margin:0 0 18px;padding-left:20px}
+.main{width:100%;min-height:50px;border:0;border-radius:12px;background:var(--or);color:#231600;font-weight:700;font-size:17px}
+.main:disabled{background:#e4e4dc;color:#666;cursor:default}
+.bar{height:6px;border-radius:4px;background:#e4e8df;overflow:hidden;margin:0 0 14px}.bar i{display:block;height:100%;width:0;background:var(--g)}
+#err{color:var(--red);font-weight:600;margin:10px 0 0}
+</style>
+<section id="login"><form id="f">
+<h1>Thi thử HSK 3</h1><p>Đề số 2 · 70 câu · 80 phút</p>
+<label>Họ và tên<input id="ten" autocomplete="name" maxlength="60" required></label>
+<label>Ngày sinh (không bắt buộc)<input id="ns" placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric"></label>
+<label>Email (không bắt buộc)<input id="em" type="email" maxlength="80"></label>
+<ul><li>Bấm vào thi là bài nghe chạy ngay, chỉ chạy một lần, không dừng hay tua lại.</li><li>Hết giờ mỗi phần, bài tự chuyển sang phần sau và không quay lại được.</li></ul>
+<div class="bar" aria-hidden="true"><i id="ld"></i></div>
+<button class="main" id="go" disabled>Đang tải bài nghe…</button><p id="err" role="alert" hidden></p>
+</form></section>
+
+<style>
+#exam{height:100%;display:grid;grid-template-columns:264px minmax(0,1fr) 264px;grid-template-rows:46px minmax(0,1fr);gap:0 16px;max-width:1400px;margin:auto;padding:0 16px}
+#exam>header{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-weight:600;font-size:13.5px}
+.mark{width:30px;height:30px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:700}
+.col{background:#fffffff2;border-radius:14px 14px 0 0;box-shadow:0 2px 10px #5a5a2a26}
+#side{padding:16px;position:relative;background:#f9faf6f2}
+#nav{overflow:auto;max-height:100%}
+#side .sec{border-radius:12px;padding:4px 12px;margin-bottom:12px}
+#side .sec.on{background:#fff;box-shadow:0 1px 6px #0000001a;padding-bottom:10px}
+.sh{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;font-weight:600;border:0;background:none;padding:0;text-align:left}
+.sh .x{margin-left:auto;font-size:11.5px;font-weight:500;color:var(--mut)}.sec:not(.on) .sh{color:#747b70;cursor:default}
+.ph{border:0;background:none;padding:6px 0;font-weight:600;display:flex;gap:9px;align-items:center;min-height:38px;width:100%}
+.ph::before{content:"";width:7px;height:7px;border:solid #777;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);transition:transform .15s}.ph[aria-expanded=true]::before{transform:rotate(45deg)}
+.gr{display:flex;border:1px solid transparent;border-radius:7px;margin:0 0 4px 12px}.gr.on{background:var(--gl);border-color:#a9c77c}
+.gr>button:first-child{flex:1;text-align:left;border:0;background:none;padding:0 12px;min-height:38px;font-weight:600}
+.st{border:0;background:none;width:44px;min-height:38px;display:grid;place-items:center;flex:none}
+.st svg{width:18px;fill:none;stroke:#8d9488;stroke-width:1.6}.st[aria-pressed=true] svg{fill:#f5b417;stroke:#c98b00}
+#fold{position:absolute;right:-12px;top:46%;width:24px;height:44px;border:0;border-radius:5px;background:#2f3648;color:#fff;z-index:3;padding:0;font-size:18px;line-height:1}
+#exam.fold{grid-template-columns:22px minmax(0,1fr) 264px}#exam.fold #nav{display:none}#exam.fold #side{padding:0}
+#mid{display:flex;flex-direction:column;padding:18px 18px 0}
+#top{border:1px solid #d98c8c;border-radius:9px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;margin-bottom:14px;background:#fff}
+#top b{font-size:14px}#clk{text-align:right;color:var(--red);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#clk .bar{margin:4px 0 0;height:4px;min-width:104px}#clk .bar i{background:var(--red)}
+#q{overflow-y:scroll;flex:1;padding:0 10px 24px 0;scrollbar-color:#8b8b8b #f1f1ee;font-size:calc(14.5px*var(--z));line-height:1.6}
+.card{border:1px solid var(--line);border-radius:11px;padding:14px 16px;margin-bottom:14px;background:#fff;scroll-margin-top:4px}
+.card.head{border-color:#c4d9a3;background:linear-gradient(120deg,#fbfdf6,#fff)}
+.ct{display:flex;justify-content:space-between;align-items:center;margin:-4px -8px 6px 0}
+.n{background:var(--g);color:#fff;font-weight:700;font-size:12px;border-radius:5px;min-width:26px;padding:3px 7px;text-align:center;line-height:1.4}.head .n{padding:3px 13px}
+.card h2{font-size:1.02em;margin:0 0 8px}
+.ex{color:#4b5347;border-top:1px dashed #d5ddc9;margin-top:12px;padding-top:10px}.ex p,.tx p{margin:0 0 4px}
+.tx{margin:0 0 10px;max-width:46em}
+.op{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(180px*var(--z))),1fr))}
+.lt{display:flex;flex-wrap:wrap;gap:8px}
+.op label,.lt label{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer;min-height:44px}
+.lt label{padding:6px 14px;gap:9px}
+.op label:hover,.lt label:hover{border-color:#a9c77c}
+label:has(input:checked){background:var(--gl);border-color:#8fb557!important}label:has(input:disabled){opacity:.45;cursor:default}
+input[type=radio]{appearance:none;width:17px;height:17px;border:1.5px solid #5c6359;border-radius:50%;margin:0;flex:none;background:#fff}
+input[type=radio]:checked{border:6px solid var(--g)}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(190px*var(--z)),1fr));gap:10px}
+.pics figure{margin:0;display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:8px 12px;background:#fff}
+.pics img{flex:1;height:calc(132px*var(--z));object-fit:contain}
+.bank{display:flex;flex-wrap:wrap;gap:8px 28px}.sents p{margin:0 0 6px}
+.gap{display:inline-block;min-width:3.6em;border-bottom:1.5px solid #59614f;text-align:center;font-weight:700;color:#4c7414;line-height:1.3}
+ruby{ruby-align:center}rt{font-size:.8em;padding-bottom:.3em;font-family:"Noto Sans",sans-serif;color:#333}
+.han{width:3em;height:2.4em;text-align:center;font-size:1.2em;border:1.5px solid #8b9481;border-radius:7px;background:#fff}
+.sen{display:flex;flex-wrap:wrap;gap:16px;align-items:center}.sen img{width:calc(210px*var(--z));max-width:100%;height:calc(165px*var(--z));object-fit:contain}.sen>div{flex:1 1 250px}
+textarea{width:100%;min-height:4.6em;border:1px solid #a9b19f;border-radius:8px;padding:10px;resize:vertical;display:block;margin-top:6px;background:#fff}
+.nx{display:flex;justify-content:space-between;gap:10px;font-size:13px}.nx button,.ok{min-height:44px;border-radius:9px;border:1px solid #a9c77c;background:#fff;padding:0 18px;font-weight:600}.nx button:last-child{margin-left:auto}
+#right{overflow:auto;padding-bottom:14px;display:flex;flex-direction:column;gap:14px}
+#who{background:var(--g);color:#fff;border-radius:13px;padding:18px;font-size:12px}
+#who svg{width:74px;height:74px;margin:0 auto 14px;border-radius:50%;background:#fff}
+#who dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px}#who dd{margin:0;text-align:right;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#tools button{border:0;border-radius:10px;background:#fff;min-height:50px;padding:6px 4px;font-weight:600;font-size:12.5px;line-height:1.35;box-shadow:0 1px 5px #5a5a2a30}#tools small{display:block;font-weight:400;font-size:11px;color:var(--mut)}
+#vol{background:#fff;border-radius:10px;padding:10px 12px;box-shadow:0 1px 5px #5a5a2a30;font-size:12.5px}
+#vol div{display:flex;justify-content:space-between}#vol input{width:100%;accent-color:var(--g);height:28px;margin:2px 0}#vol p{margin:0;font-size:11.5px;color:var(--mut)}
+#sub{border:0;border-radius:10px;min-height:46px;background:var(--or);color:#231600;font-weight:700;flex:none}
+#wm{margin:auto auto 0;text-align:center;color:#5f7d4a;font-weight:600}#wm b{display:block;font-size:26px;line-height:1.2}
+@media(max-width:1000px){#exam,#exam.fold{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);padding:0 10px;gap:8px}
+#exam>header{padding-top:8px}#side,#exam.fold #side{padding:6px 10px;border-radius:12px}#fold,#who,#wm,.ph,#vol p{display:none}#exam.fold #nav{display:flex}
+#nav{display:flex;overflow-x:auto;gap:8px;align-items:center}#side .sec,#side .sec.on{display:flex;align-items:center;margin:0;padding:0;background:none;box-shadow:none;flex:none;gap:4px}.sec>div{display:flex}.sh{width:auto;gap:6px}.gr{margin:0}.gr .st{width:36px}
+#right{order:-1;flex-direction:row;padding:0;align-items:stretch;grid-row:2;overflow-x:auto;gap:8px}#tools{display:flex;flex:1}#tools button{flex:1 0 82px}#vol{flex:0 0 130px;padding:4px 10px}#sub{padding:0 14px}
+#mid{grid-row:4;padding:10px 10px 0}#side{grid-row:3}}
+@media(pointer:coarse){.han,textarea{font-size:max(16px,1em)}}
+@media(max-width:520px){#right{flex-wrap:wrap}#tools{flex:1 0 100%}#tools button{flex:1 1 0;font-size:12.5px}#tools small{display:none}#vol,#sub{flex:1}.card{padding:12px}.pics{grid-template-columns:1fr 1fr}.pics figure{padding:6px 8px}.pics img{height:calc(100px*var(--z))}}
+</style>
+<section id="exam" hidden>
+<header><span class="mark" aria-hidden="true">三</span>NEW HSK 3 - TEST 2</header>
+<aside id="side" class="col" aria-label="Danh sách câu"><div id="nav" lang="zh-CN"></div><button id="fold" aria-label="Thu gọn danh sách câu">‹</button></aside>
+<main id="mid" class="col"><div id="top"><b id="pt" lang="zh-CN"></b><div id="clk"><span id="cl"></span>&nbsp; <span id="tm" role="timer"></span><div class="bar"><i id="tb"></i></div></div></div><div id="q" lang="zh-CN" tabindex="-1"></div></main>
+<aside id="right" aria-label="Thông tin và công cụ">
+<div id="who"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M20 78q0-20 20-20t20 20z" fill="#8b8fb8"/><path d="M21 44V32a19 19 0 0 1 38 0v12q0 8-6 10H27q-6-2-6-10z" fill="#5a5f94"/><path d="M34 48h12v12q-6 6-12 0z" fill="#c9cbe0"/><ellipse cx="40" cy="39" rx="12" ry="15" fill="#dfe0ee"/><path d="M27 36q4-14 15-14 9 1 11 14-10-1-14-7-4 6-12 7z" fill="#5a5f94"/></svg>
+<dl><dt>Cấp độ thi:</dt><dd>NEW HSK 3 - TEST 2</dd><dt>Họ và tên:</dt><dd id="w1"></dd><dt>Ngày sinh:</dt><dd id="w2"></dd><dt>Email:</dt><dd id="w3"></dd></dl></div>
+<div id="tools"><button data-d="rule">Quy định thi<small>Notice</small></button><button data-d="tip">Mẹo thi<small>Tips</small></button><button data-d="sheet">Phiếu trả lời<small>Answer sheet</small></button><button data-d="font">Cỡ chữ<small>Font size</small></button></div>
+<div id="vol"><div><label for="v"><b>Âm lượng</b></label><span id="vp">100%</span></div><input id="v" type="range" min="0" max="100" value="100"><p id="as"></p></div>
+<button id="sub">Nộp bài thi</button>
+<div id="wm"><b>HSK 3</b>Luyện thi trên máy</div>
+</aside></section>
+
+<style>
+dialog{border:0;border-radius:16px;padding:22px;width:min(560px,calc(100% - 32px));max-height:86%;overflow:auto;color:var(--ink);background:#fff;box-shadow:0 12px 50px #0005}dialog::backdrop{background:#20281699}
+dialog{font-size:14px}dialog h2{margin:0 0 10px;font-size:18px}dialog li{margin-bottom:6px}.act{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:18px}.act .hot{background:var(--or);border-color:var(--or);color:#231600}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:7px;margin:6px 0 14px}.sheet button{position:relative;min-height:46px;border:1px solid #c5ccbd;border-radius:7px;background:#fff;font-weight:600}.sheet .d{background:var(--gl);border-color:#8fb557}.sheet .s::after{content:"★";position:absolute;right:3px;top:-3px;color:#b97e00;font-size:14px}
+.fz{display:flex;align-items:center;justify-content:center;gap:18px;margin:18px 0}.fz button{width:64px;height:56px;border-radius:10px;border:1px solid #a9c77c;background:#fff;font-weight:700}.fz output{min-width:70px;text-align:center;font-size:20px;font-weight:700}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#2f3648;color:#fff;border-radius:10px;padding:12px 18px;z-index:9;font-weight:600;width:max-content;max-width:calc(100% - 32px)}
+#res{height:100%;overflow:auto;padding:28px 16px 50px}#res>div{max-width:940px;margin:auto}
+#res h1{font-size:32px;line-height:1.1;margin:0 0 4px}.sc{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0}.sc div{background:#fff;border-radius:13px;padding:14px 18px}.sc b{display:block;font-size:32px;line-height:1.2;color:#4c7414}
+.fl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.fl button[aria-pressed=true]{background:var(--g);color:#fff}
+.rv{background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:10px;overflow-wrap:anywhere}.rv p{margin:4px 0}.rv .no{color:var(--red);font-weight:700}.rv .yes{color:#4c7414;font-weight:700}.rv img{height:120px}.rv .t{color:#4b5347}
+</style>
+<section id="res" hidden><div id="rb" lang="zh-CN"></div></section>
+<dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
+
+<script src="data.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),D=window.DE,L='ABCDEF',KEY='hsk3-de2-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Thời gian từng phần (giây). Phần nghe gồm 25 phút audio + 5 phút kiểm tra đáp án.
+const SEC=[
+ {t:'听力',vi:'Nghe',d:1800,p:[['第一部分',[[1,5],[6,10]]],['第二部分',[[11,20]]],['第三部分',[[21,30]]]]},
+ {t:'阅读',vi:'Đọc',d:1800,p:[['第一部分',[[31,35],[36,40]]],['第二部分',[[41,45],[46,50]]],['第三部分',[[51,60]]]]},
+ {t:'书写',vi:'Viết',d:1200,p:[['第一部分',[[61,65]]],['第二部分',[[66,70]]]]}];
+const ENDS=[1800,3600,4800],AUD=1500;
+const IC=['<path d="M3 13v-2a7 7 0 0 1 14 0v2M3 12h3v6H4a1 1 0 0 1-1-1zM17 12h-3v6h2a1 1 0 0 0 1-1z"/>','<path d="M10 5C8 3.500 5 3.500 2 4v12c3-.5 6-.5 8 1 2-1.500 5-1.500 8-1V4c-3-.5-6-.5-8 1zm0 0v12"/>','<path d="M3 17l2-7 8-6 4 4-6 8zM3 17l6-6"/>'];
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.800 5.800 6.200.9-4.500 4.400 1.100 6.300L12 17.400 6.400 20.400l1.100-6.300L3 9.700l6.200-.9z"/></svg>';
+let S=null,sec=0,cur=null,fin=false,url=null,tick=0,closed={};
+const au=new Audio();au.preload='auto';
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S&&window.claude?.hot?.data?.S)S=window.claude.hot.data.S;
+window.claude?.hot?.snapshot?.(()=>({S}));
+
+/* ---------- tải audio trước khi vào thi ---------- */
+async function load(){
+ $('err').hidden=true;
+ try{
+  const r=await fetch('nghe.mp3');if(!r.ok)throw 0;
+  const rd=r.body.getReader(),parts=[];let n=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;const p=Math.min(100,n/12000000*100);$('ld').style.width=p+'%';$('go').textContent=`Đang tải bài nghe… ${Math.round(Math.min(p,99))}%`}
+  url=URL.createObjectURL(new Blob(parts,{type:'audio/mpeg'}));au.src=url;$('ld').style.width='100%';
+  $('go').disabled=false;$('go').textContent=S&&!S.done?'Tiếp tục bài đang làm':'Vào thi';
+ }catch(e){$('err').textContent='Chưa tải được bài nghe. Kiểm tra mạng rồi tải lại trang.';$('err').hidden=false;$('go').textContent='Chưa sẵn sàng'}
+}
+const el=()=>(Date.now()-S.t0)/1000;
+const secAt=e=>e<ENDS[0]?0:e<ENDS[1]?1:e<ENDS[2]?2:3;
+function play(){
+ const e=el();if(!S||S.done||e>=AUD-.5||sec!==0)return;
+ if(Math.abs(au.currentTime-e)>4)au.currentTime=e;
+ au.play().then(()=>note()).catch(()=>{dlg('<h2>Bật lại bài nghe</h2><p>Trình duyệt đang chặn âm thanh. Đồng hồ vẫn chạy.</p><div class="act"><button class="ok hot" data-play>Bật âm thanh</button></div>')});
+}
+// Không cho dừng hay tua bằng phím media
+for(const a of['play','pause','stop','seekbackward','seekforward','seekto','previoustrack','nexttrack'])try{navigator.mediaSession.setActionHandler(a,()=>{})}catch(e){}
+au.addEventListener('pause',()=>{if(S&&!S.done&&sec===0&&!au.ended&&el()<AUD-1)setTimeout(play,150)});
+au.addEventListener('ended',()=>note());
+function note(){$('as').textContent=sec===0&&el()<AUD-.5?'Bài nghe đang chạy':sec===0?'Đã nghe xong, đang là giờ kiểm tra đáp án':'Phần nghe đã kết thúc'}
+
+$('f').addEventListener('submit',ev=>{
+ ev.preventDefault();
+ if(!(S&&!S.done)){const ten=$('ten').value.trim();if(!ten){$('ten').focus();return}
+  S={t0:Date.now(),ten,ns:$('ns').value.trim(),em:$('em').value.trim(),a:{},s:{},z:1,v:100,done:false};au.currentTime=0}
+ store();start();
+});
+function start(){
+ $('login').hidden=true;$('res').hidden=true;$('exam').hidden=false;
+ $('w1').textContent=S.ten;$('w2').textContent=S.ns||'Chưa cập nhật';$('w3').textContent=S.em||'Chưa cập nhật';$('w1').title=S.ten;$('w3').title=S.em;
+ zoom(S.z);$('v').value=S.v;vol();
+ sec=secAt(el());if(sec===3)return finish(true);
+ cur=SEC[sec].p[0][1][0];draw();play();note();clearInterval(tick);tick=setInterval(clock,250);clock();
+}
+function clock(){
+ const e=el(),now=secAt(e);
+ if(now===3)return finish(true);
+ if(now!==sec){const old=SEC[sec].vi;sec=now;au.pause();if($('dlg').open)$('dlg').close();cur=SEC[sec].p[0][1][0];draw();note();toast(`Hết giờ phần ${old}. Đã chuyển sang phần ${SEC[sec].vi}.`)}
+ const left=Math.max(0,Math.ceil(ENDS[sec]-e)),m=Math.floor(left/60);
+ $('tm').textContent=`${String(m).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;
+ $('tb').style.width=left/SEC[sec].d*100+'%';
+ if(sec===0&&e>=AUD&&!fin){fin=true;note();toast('Bài nghe đã hết. Bạn có 5 phút kiểm tra đáp án.')}
+}
+let tt=0;function toast(x){$('toast').textContent=x;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
+
+/* ---------- danh sách câu ---------- */
+const star=(id,lb)=>`<button class="st" data-st="${id}" aria-pressed="${!!S.s[id]}" aria-label="Đánh dấu ${lb}">${STAR}</button>`;
+const same=g=>cur&&g[0]===cur[0];
+function nav(){
+ $('nav').innerHTML=SEC.map((s,i)=>{
+  const h=`<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">${IC[i]}</svg>${s.t}`;
+  if(i!==sec)return `<div class="sec"><div class="sh">${h}<span class="x">${i<sec?'Đã khóa':'Chưa mở'}</span></div></div>`;
+  return `<div class="sec on"><div class="sh">${h}</div><div>${s.p.map(([t,gs],k)=>{const o=!closed[i+'-'+k];return `<button class="ph" data-ph="${i}-${k}" aria-expanded="${o}">${t}</button>`+(o?gs.map(g=>`<div class="gr ${same(g)?'on':''}"><button data-g="${g[0]}" ${same(g)?'aria-current="true"':''}>${g[0]}-${g[1]}</button>${star('g'+g[0],`nhóm câu ${g[0]} đến ${g[1]}`)}</div>`).join(''):'')}).join('')}</div></div>`}).join('');
+}
+const groups=()=>SEC[sec].p.flatMap(p=>p[1]);
+function draw(){
+ nav();$('pt').textContent=SEC[sec].p.find(p=>p[1].some(same))[0];$('cl').textContent=`Câu ${cur[0]}-${cur[1]}`;
+ const gs=groups(),i=gs.findIndex(same);
+ $('q').innerHTML=body(cur[0])+`<div class="nx">${i?`<button data-g="${gs[i-1][0]}">Câu ${gs[i-1][0]}-${gs[i-1][1]}</button>`:''}${i<gs.length-1?`<button data-g="${gs[i+1][0]}">Câu ${gs[i+1][0]}-${gs[i+1][1]}</button>`:''}</div>`;
+ $("q").scrollTop=0;{const o=document.querySelector(".gr.on");if(o)$("nav").scrollLeft=o.offsetLeft-40}
+}
+const go=n=>{const g=groups().find(g=>n>=g[0]&&n<=g[1]);if(!g)return;cur=g;draw();const c=$('c'+n);if(c&&n!==g[0])c.scrollIntoView()};
+
+/* ---------- câu hỏi ---------- */
+const head=h=>`<div class="card head"><div class="ct"><span class="n">${cur[0]}-${cur[1]}</span>${star('g'+cur[0],'nhóm câu này')}</div><h2>第${cur[0]}–${cur[1]}题</h2>${h}</div>`;
+const card=(n,h)=>`<div class="card" id="c${n}"><div class="ct"><span class="n">${n}</span>${star('q'+n,'câu '+n)}</div>${h}</div>`;
+const rad=(n,l,t,dis)=>`<label><input type="radio" id="r${n}${l}" name="q${n}" value="${l}" ${S.a[n]===l?'checked':''} ${dis?'disabled':''}><b>${l}</b>${t?`<span>${t}</span>`:''}</label>`;
+const abc=(n,o)=>`<div class="op" role="radiogroup" aria-label="Câu ${n}">${o.map((t,i)=>rad(n,L[i],t)).join('')}</div>`;
+const let_=(n,k,x)=>`<div class="lt" role="radiogroup" aria-label="Câu ${n}">${[...L.slice(0,k)].map(l=>rad(n,l,'',l===x)).join('')}</div>`;
+const pics=p=>`<div class="pics">${p.map(([l,k])=>`<figure><b>${l}</b><img src="img/${k}.jpg" alt="Tranh ${l}"></figure>`).join('')}</div>`;
+const sents=a=>`<div class="sents">${a.map((t,i)=>`<p><b>${L[i]}</b>&ensp;${t}</p>`).join('')}</div>`;
+const bank=a=>`<div class="bank">${a.map((t,i)=>`<span><b>${L[i]}</b>&ensp;${t}</span>`).join('')}</div>`;
+const gap=(n,t)=>t.replace('（  ）',`（<span class="gap" id="g${n}">${S.a[n]||'&nbsp;'}</span>）`);
+const tx=(...a)=>`<div class="tx">${a.map(x=>`<p>${x}</p>`).join('')}</div>`;
+const ex=(...a)=>`<div class="ex">${a.map((x,i)=>`<p>${i?'':'例如：'}${x}</p>`).join('')}</div>`;
+const R3=[];{let n=51;for(const[t,qs]of D.R3){R3.push({n,t,qs});n+=qs.length}}
+function body(b){
+ const r=(a,f)=>a.map((x,i)=>card(b+i,f(b+i,x))).join('');
+ const five=[0,0,0,0,0];
+ if(b===1)return head(pics(D.P1a)+ex('男：喂，请问张经理在吗？','女：他正在开会，您半个小时以后再打，好吗？（ <b>D</b> ）'))+r(five,n=>let_(n,6,'D'));
+ if(b===6)return head(pics(D.P1b))+r(five,n=>let_(n,5));
+ if(b===11)return head(ex('男：小王，帮我开一下门，好吗？谢谢！','女：没问题。您去超市了？买了这么多东西。','问：男的想让小王做什么？','A 开门 ✓&emsp; B 拿东西&emsp; C 去超市'))+r(D.L2,abc);
+ if(b===21)return head(ex('这家店的面条儿做得很不错，特别是鸡蛋面，非常有名。你要不要来一碗？','问：这家店什么最有名？','A 鸡蛋面 ✓&emsp; B 羊肉&emsp; C 饺子'))+r(D.L3,abc);
+ if(b===31)return head(sents(D.R1a)+ex('你知道怎么去国家图书馆吗？（ <b>E</b> ）'))+r(D.Q31,(n,t)=>tx(t)+let_(n,6,'E'));
+ if(b===36)return head(sents(D.R1b))+r(D.Q36,(n,t)=>tx(t)+let_(n,5));
+ if(b===41)return head(bank(D.W1)+ex('中间那双（ <b>E</b> ）是谁的？'))+r(D.Q41,(n,t)=>tx(gap(n,t))+let_(n,6,'E'));
+ if(b===46)return head(bank(D.W2)+ex('A：明天放假，你打算干什么？','B：我要去办（ <b>D</b> ）。'))+r(D.Q46,(n,[x,y])=>tx('A：'+gap(n,x),'B：'+gap(n,y))+let_(n,6,'D'));
+ if(b===51)return head(ex('您是来参加今天会议的吗？您来早了一点儿，现在才八点半。您先进来坐吧。','★ 会议最可能几点开始？','A 8:00&emsp; B 8:30&emsp; C 9:00 ✓'))+R3.map(o=>(o.qs.length>1?`<div class="card">${tx(`<b>${o.n}–${o.n+1}</b>`,o.t)}</div>`:'')+o.qs.map(([q,c],i)=>card(o.n+i,(o.qs.length>1?'':tx(o.t))+tx('★ '+q)+abc(o.n+i,c))).join('')).join('');
+ if(b===61)return head(ex('请大家安（<ruby>静<rt>jìng</rt></ruby>）一点儿，现在开始上课了。')+'<p>Gõ một chữ Hán vào ô trống theo pinyin.</p>')+r(D.W61,(n,[x,p,y])=>tx(`${x}<ruby><input class="han" id="i${n}" data-n="${n}" value="${esc(S.a[n]||'')}" aria-label="Câu ${n}, pinyin ${p}" autocomplete="off"><rt>${p}</rt></ruby>${y}`));
+ return head(`<div class="ex sen"><img src="img/sing.jpg" alt="Tranh ví dụ"><div><p>例如：<b>唱歌</b></p><p><u>他唱歌唱得很好听。</u></p></div></div>`)+r(D.W66,(n,[k,w])=>`<div class="sen"><img src="img/${k}.jpg" alt="Tranh câu ${n}"><div><label for="i${n}"><b>${w}</b></label><textarea id="i${n}" data-n="${n}" placeholder="Viết câu với từ này">${esc(S.a[n]||'')}</textarea></div></div>`);
+}
+$('q').addEventListener('change',e=>{if(e.target.type==='radio'){const n=+e.target.name.slice(1);S.a[n]=e.target.value;const g=$('g'+n);if(g)g.textContent=e.target.value;store()}});
+$('q').addEventListener('input',e=>{const n=e.target.dataset.n;if(n){S.a[n]=e.target.value;store()}});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.st){S.s[d.st]?delete S.s[d.st]:S.s[d.st]=1;store();document.querySelectorAll(`[data-st="${d.st}"]`).forEach(x=>x.setAttribute('aria-pressed',!!S.s[d.st]))}
+ else if(d.g)go(+d.g);
+ else if(d.ph){closed[d.ph]=!closed[d.ph];nav()}
+ else if(d.j){$('dlg').close();go(+d.j)}
+ else if('close'in d)$('dlg').close();
+ else if('play'in d){$('dlg').close();play()}
+ else if('fin'in d){$('dlg').close();finish(false)}
+ else if(d.z){zoom(S.z+ +d.z);store();$('zo').textContent=Math.round(S.z*100)+'%'}
+ else if(d.d)DL[d.d]();
+ else if(d.fl)result(d.fl);
+ else if('again'in d)dlg('<h2>Làm lại từ đầu?</h2><p>Bài làm và kết quả hiện tại sẽ bị xóa.</p><div class="act"><button class="ok" data-close>Giữ lại</button><button class="ok hot" data-wipe>Xóa và làm lại</button></div>');
+ else if('wipe'in d){$('dlg').close();try{localStorage.removeItem(KEY)}catch(x){}$('ten').value=S.ten;$('ns').value=S.ns;$('em').value=S.em;S=null;fin=false;$('res').hidden=true;$('login').hidden=false;if(url)$('go').textContent='Vào thi'}
+});
+$('fold').onclick=()=>{const f=$('exam').classList.toggle('fold');$('fold').textContent=f?'›':'‹';$('fold').setAttribute('aria-label',f?'Mở danh sách câu':'Thu gọn danh sách câu')};
+function zoom(z){S.z=Math.min(1.8,Math.max(.8,Math.round(z*10)/10));document.documentElement.style.setProperty('--z',S.z)}
+function vol(){S.v=+$('v').value;au.volume=S.v/100;$('vp').textContent=S.v+'%'}
+$('v').oninput=()=>{vol();store()};
+
+/* ---------- hộp thoại ---------- */
+function dlg(h){$('dlg').innerHTML=h;if(!$('dlg').open)$('dlg').showModal()}
+const X='<div class="act"><button class="ok" data-close>Đóng</button></div>';
+const has=n=>!!String(S.a[n]||'').trim();
+const nums=i=>SEC[i].p.flatMap(p=>p[1]).flatMap(([a,b])=>Array.from({length:b-a+1},(_,k)=>a+k));
+const DL={
+ rule(){dlg('<h2>Quy định thi</h2><ul><li>Nghe 30 phút: 25 phút nghe và 5 phút kiểm tra đáp án.</li><li>Đọc 30 phút, viết 20 phút.</li><li>Bài nghe chạy một lần, không dừng và không nghe lại.</li><li>Trong một phần, bạn xem và sửa câu nào cũng được.</li><li>Hết giờ phần nào, bài tự chuyển sang phần sau. Phần cũ bị khóa.</li><li>Nộp bài là kết thúc cả bài thi.</li><li>Tải lại trang không làm đồng hồ dừng. Đoạn nghe đã qua không phát lại.</li></ul>'+X)},
+ tip(){dlg('<h2>Mẹo thi</h2><ul><li>Nghe: đọc trước đáp án trong lúc chờ câu tiếp theo.</li><li>Nghe: mỗi câu đọc hai lần. Lần đầu chọn đáp án, lần sau kiểm tra.</li><li>Đọc 31–50: làm câu chắc chắn trước để loại bớt lựa chọn.</li><li>Đọc 51–60: xem câu hỏi ★ trước rồi mới đọc đoạn văn.</li><li>Viết 66–70: câu ngắn mà đúng tốt hơn câu dài bị sai. Nhớ dùng từ đã cho.</li><li>Gặp câu khó, bấm sao rồi làm tiếp. Mở Phiếu trả lời để quay lại câu đó.</li></ul>'+X)},
+ sheet(){const ns=nums(sec),k=ns.filter(has).length,gs=groups().filter(g=>S.s['g'+g[0]]);dlg(`<h2>Phiếu trả lời: ${SEC[sec].t}</h2><p>Đã làm ${k}/${ns.length} câu. Bấm vào số để tới câu đó.</p><div class="sheet">${ns.map(n=>`<button data-j="${n}" class="${has(n)?'d':''} ${S.s['q'+n]?'s':''}" aria-label="Câu ${n}, ${has(n)?'đã làm':'chưa làm'}${S.s['q'+n]?', có đánh dấu':''}">${n}</button>`).join('')}</div><p>Ô xanh là câu đã làm, ★ là câu đánh dấu.${gs.length?' Nhóm đánh dấu: '+gs.map(g=>g.join('-')).join(', ')+'.':''}</p>`+X)},
+ font(){dlg(`<h2>Cỡ chữ</h2><div class="fz"><button data-z="-.1" aria-label="Chữ nhỏ hơn" style="font-size:16px">A−</button><output id="zo">${Math.round(S.z*100)}%</output><button data-z=".1" aria-label="Chữ to hơn" style="font-size:24px">A+</button></div>`+X)}
+};
+$('sub').onclick=()=>{const m=nums(sec).filter(n=>!has(n)).length,r=SEC.slice(sec+1).map(s=>s.vi.toLowerCase());dlg(`<h2>Nộp bài thi?</h2><p>${m?`Phần này còn ${m} câu chưa làm. `:''}${r.length?`Bạn chưa làm phần ${r.join(' và ')}. `:''}Nộp bài là kết thúc cả bài thi, không làm tiếp được.</p><div class="act"><button class="ok" data-close>Làm tiếp</button><button class="ok hot" data-fin>Nộp bài</button></div>`)};
+
+/* ---------- kết quả ---------- */
+function finish(auto){clearInterval(tick);S.done=true;store();au.pause();if($('dlg').open)$('dlg').close();$('exam').hidden=true;$('login').hidden=true;result('all');$('res').hidden=false;$('res').scrollTop=0;if(auto)toast('Hết giờ. Bài thi đã được nộp.')}
+const right=n=>String(S.a[n]||'').trim()===D.K[n];
+function opt(n,v){
+ if(n<=10){const p=(n<6?D.P1a:D.P1b).find(x=>x[0]===v);return p?`${v} <img src="img/${p[1]}.jpg" alt="Tranh ${v}" style="height:60px;display:inline;vertical-align:middle">`:v}
+ const i=L.indexOf(v);let a;
+ if(n<=20)a=D.L2[n-11];else if(n<=30)a=D.L3[n-21];else if(n<=35)a=D.R1a;else if(n<=40)a=D.R1b;else if(n<=45)a=D.W1;else if(n<=50)a=D.W2;else if(n<=60){const o=R3.find(o=>n>=o.n&&n<o.n+o.qs.length);a=o.qs[n-o.n][1]}else return esc(v);
+ return v+' '+a[i];
+}
+function ask(n){
+ if(n<=30)return D.T[n].join('<br>');if(n<=35)return D.Q31[n-31];if(n<=40)return D.Q36[n-36];
+ if(n<=45)return D.Q41[n-41];if(n<=50)return 'A：'+D.Q46[n-46][0]+'<br>B：'+D.Q46[n-46][1];
+ if(n<=60){const o=R3.find(o=>n>=o.n&&n<o.n+o.qs.length);return o.t+'<br>★ '+o.qs[n-o.n][0]}
+ const w=D.W61[n-61];return `${w[0]} ${w[1]} ${w[2]}`;
+}
+function result(f){
+ const c=(a,b)=>{let k=0;for(let n=a;n<=b;n++)k+=right(n);return k},all=[0,1,2].flatMap(nums);
+ const ls=all.filter(n=>f==='all'||(f==='bad'?n<=65&&!right(n):S.s['q'+n]||S.s['g'+SEC.flatMap(s=>s.p.flatMap(p=>p[1])).find(g=>n>=g[0]&&n<=g[1])[0]]));
+ const B=(k,t)=>`<button class="ok" data-fl="${k}" aria-pressed="${f===k}">${t}</button>`;
+ $('rb').innerHTML=`<h1>Kết quả bài thi</h1><p>${esc(S.ten)}, đúng ${c(1,65)}/65 câu chấm tự động. Câu 66–70 bạn tự so với câu mẫu.</p><div class="sc"><div>听力 Nghe<b>${c(1,30)}/30</b></div><div>阅读 Đọc<b>${c(31,60)}/30</b></div><div>书写 Viết chữ<b>${c(61,65)}/5</b></div></div><div class="fl">${B('all','Tất cả')}${B('bad','Câu sai')}${B('star','Câu đánh dấu sao')}<button class="ok" data-again>Làm lại từ đầu</button></div>`+(ls.map(n=>{
+  if(n>65){const[k,w]=D.W66[n-66];return `<div class="rv"><p><b>Câu ${n}</b> · ${w}</p><img src="img/${k}.jpg" alt="Tranh câu ${n}"><p>Bạn viết: ${has(n)?esc(S.a[n]):'chưa làm'}</p><p class="yes">Câu mẫu: ${D.S[n-66]}</p></div>`}
+  const ok=right(n);return `<div class="rv"><p><b>Câu ${n}</b> · <span class="${ok?'yes':'no'}">${ok?'Đúng':has(n)?'Sai':'Chưa làm'}</span></p><p class="t">${ask(n)}</p>${ok||!has(n)?'':`<p>Bạn chọn: ${opt(n,S.a[n])}</p>`}<p class="yes">Đáp án: ${opt(n,D.K[n])}</p></div>`}).join('')||'<p>Không có câu nào trong mục này.</p>');
+}
+if(S&&S.done){finish(false)}else if(S){$('ten').value=S.ten;$('ns').value=S.ns;$('em').value=S.em}
+load();
+window.addEventListener('beforeunload',e=>{if(S&&!S.done)e.preventDefault()});
+}
+</script></body></html>
