@@ -181,7 +181,7 @@ function note(){$('as').textContent=el()<0?'Chưa phát, đang xem trước câu
 $('f').addEventListener('submit',ev=>{
  ev.preventDefault();
  if(!(S&&!S.done)){const ten=$('ten').value.trim();if(!ten){$('ten').focus();return}
-  S={t0:Date.now()+PREP*1000,ten,ns:$('ns').value.trim(),em:$('em').value.trim(),a:{},s:{},z:1,v:100,done:false};au.currentTime=0;
+  S={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),t0:Date.now()+PREP*1000,ten,ns:$('ns').value.trim(),em:$('em').value.trim(),a:{},s:{},z:1,v:100,done:false};au.currentTime=0;
   // Mở khóa âm thanh ngay lúc bấm nút, để hết giờ xem trước là tự phát được (iPhone cần bước này)
   if(PREP>0){au.muted=true;au.play().then(()=>{if(el()<0){au.pause();au.currentTime=0}}).catch(()=>{}).finally(()=>{au.muted=false})}}
  store();start();
@@ -192,6 +192,8 @@ function start(){
  zoom(S.z);$('v').value=S.v;vol();
  sec=secAt(el());if(sec===3)return finish(true);
  cur=SEC[sec].p[0][1][0];draw();play();note();clearInterval(tick);tick=setInterval(clock,250);clock();
+ if(!S.id){S.id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);store()}
+ sync();clearInterval(hb);hb=setInterval(()=>{if(dirty)sync()},30000);
 }
 const label=()=>{$('cl').textContent=el()<0?'Bài nghe bắt đầu sau':`Câu ${cur[0]}-${cur[1]}`};
 let cho=false;
@@ -200,7 +202,7 @@ function clock(){
  if(e<0){cho=true;const k=Math.ceil(-e);$('tm').textContent=`${String(Math.floor(k/60)).padStart(2,'0')}:${String(k%60).padStart(2,'0')}`;$('tb').style.width=-e/PREP*100+'%';return}
  if(cho){cho=false;label();play();note();toast('Bài nghe bắt đầu.')}
  if(now===3)return finish(true);
- if(now!==sec){const old=SEC[sec].vi;sec=now;au.pause();if($('dlg').open)$('dlg').close();cur=SEC[sec].p[0][1][0];draw();note();toast(`Hết giờ phần ${old}. Đã chuyển sang phần ${SEC[sec].vi}.`)}
+ if(now!==sec){const old=SEC[sec].vi;setTimeout(sync,0);sec=now;au.pause();if($('dlg').open)$('dlg').close();cur=SEC[sec].p[0][1][0];draw();note();toast(`Hết giờ phần ${old}. Đã chuyển sang phần ${SEC[sec].vi}.`)}
  const left=Math.max(0,Math.ceil(ENDS[sec]-e)),m=Math.floor(left/60);
  $('tm').textContent=`${String(m).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;
  $('tb').style.width=left/SEC[sec].d*100+'%';
@@ -254,8 +256,8 @@ function body(b){
  if(b===61)return head(ex(D.vd.chu)+'<p>Gõ một chữ Hán vào ô trống theo pinyin.</p>')+r(D.W61,(n,[x,p,y])=>tx(`${x}<ruby><input class="han" id="i${n}" data-n="${n}" value="${esc(S.a[n]||'')}" aria-label="Câu ${n}, pinyin ${p}" autocomplete="off"><rt>${p}</rt></ruby>${y}`));
  return head(`<div class="ex sen"><img src="img/${D.vd.cau[0]}.jpg" alt="Tranh ví dụ"><div><p>例如：<b>${D.vd.cau[1]}</b></p><p><u>${D.vd.cau[2]}</u></p></div></div>`)+r(D.W66,(n,[k,w])=>`<div class="sen"><img src="img/${k}.jpg" alt="Tranh câu ${n}"><div><label for="i${n}"><b>${w}</b></label><textarea id="i${n}" data-n="${n}" placeholder="Viết câu với từ này">${esc(S.a[n]||'')}</textarea></div></div>`);
 }
-$('q').addEventListener('change',e=>{if(e.target.type==='radio'){const n=+e.target.name.slice(1);S.a[n]=e.target.value;const g=$('g'+n);if(g)g.textContent=e.target.value;store()}});
-$('q').addEventListener('input',e=>{const n=e.target.dataset.n;if(n){S.a[n]=e.target.value;store()}});
+$('q').addEventListener('change',e=>{if(e.target.type==='radio'){const n=+e.target.name.slice(1);S.a[n]=e.target.value;const g=$('g'+n);if(g)g.textContent=e.target.value;store();dirty=true}});
+$('q').addEventListener('input',e=>{const n=e.target.dataset.n;if(n){S.a[n]=e.target.value;store();dirty=true}});
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.st){S.s[d.st]?delete S.s[d.st]:S.s[d.st]=1;store();document.querySelectorAll(`[data-st="${d.st}"]`).forEach(x=>x.setAttribute('aria-pressed',!!S.s[d.st]))}
@@ -281,7 +283,7 @@ const X='<div class="act"><button class="ok" data-close>Đóng</button></div>';
 const has=n=>!!String(S.a[n]||'').trim();
 const nums=i=>SEC[i].p.flatMap(p=>p[1]).flatMap(([a,b])=>Array.from({length:b-a+1},(_,k)=>a+k));
 const DL={
- rule(){dlg(`<h2>Quy định thi</h2><ul><li>Trước khi nghe có ${PREP} giây xem trước câu hỏi, không tính vào giờ thi.</li><li>Nghe 30 phút: 25 phút nghe và 5 phút kiểm tra đáp án.</li><li>Đọc 30 phút, viết 20 phút.</li><li>Bài nghe chạy một lần, không dừng và không nghe lại.</li><li>Trong một phần, bạn xem và sửa câu nào cũng được.</li><li>Hết giờ phần nào, bài tự chuyển sang phần sau. Phần cũ bị khóa.</li><li>Nộp bài là kết thúc cả bài thi. Bài làm được gửi cho giáo viên, trang không hiện điểm và đáp án.</li><li>Tải lại trang không làm đồng hồ dừng. Đoạn nghe đã qua không phát lại.</li></ul>`+X)},
+ rule(){dlg(`<h2>Quy định thi</h2><ul><li>Trước khi nghe có ${PREP} giây xem trước câu hỏi, không tính vào giờ thi.</li><li>Nghe 30 phút: 25 phút nghe và 5 phút kiểm tra đáp án.</li><li>Đọc 30 phút, viết 20 phút.</li><li>Bài nghe chạy một lần, không dừng và không nghe lại.</li><li>Trong một phần, bạn xem và sửa câu nào cũng được.</li><li>Hết giờ phần nào, bài tự chuyển sang phần sau. Phần cũ bị khóa.</li><li>Nộp bài là kết thúc cả bài thi. Bài làm được gửi cho giáo viên, trang không hiện điểm và đáp án.</li><li>Trong lúc làm, bài được tự động gửi cho giáo viên. Thoát giữa chừng thì giáo viên vẫn nhận được phần đã làm.</li><li>Tải lại trang không làm đồng hồ dừng. Đoạn nghe đã qua không phát lại.</li></ul>`+X)},
  tip(){dlg('<h2>Mẹo thi</h2><ul><li>Nghe: đọc trước đáp án trong lúc chờ câu tiếp theo.</li><li>Nghe: mỗi câu đọc hai lần. Lần đầu chọn đáp án, lần sau kiểm tra.</li><li>Đọc 31–50: làm câu chắc chắn trước để loại bớt lựa chọn.</li><li>Đọc 51–60: xem câu hỏi ★ trước rồi mới đọc đoạn văn.</li><li>Viết 66–70: câu ngắn mà đúng tốt hơn câu dài bị sai. Nhớ dùng từ đã cho.</li><li>Gặp câu khó, bấm sao rồi làm tiếp. Mở Phiếu trả lời để quay lại câu đó.</li></ul>'+X)},
  sheet(){const ns=nums(sec),k=ns.filter(has).length,gs=groups().filter(g=>S.s['g'+g[0]]);dlg(`<h2>Phiếu trả lời: ${SEC[sec].t}</h2><p>Đã làm ${k}/${ns.length} câu. Bấm vào số để tới câu đó.</p><div class="sheet">${ns.map(n=>`<button data-j="${n}" class="${has(n)?'d':''} ${S.s['q'+n]?'s':''}" aria-label="Câu ${n}, ${has(n)?'đã làm':'chưa làm'}${S.s['q'+n]?', có đánh dấu':''}">${n}</button>`).join('')}</div><p>Ô xanh là câu đã làm, ★ là câu đánh dấu.${gs.length?' Nhóm đánh dấu: '+gs.map(g=>g.join('-')).join(', ')+'.':''}</p>`+X)},
  font(){dlg(`<h2>Cỡ chữ</h2><div class="fz"><button data-z="-.1" aria-label="Chữ nhỏ hơn" style="font-size:16px">A−</button><output id="zo">${Math.round(S.z*100)}%</output><button data-z=".1" aria-label="Chữ to hơn" style="font-size:24px">A+</button></div>`+X)}
@@ -291,7 +293,7 @@ $('sub').onclick=()=>{const m=nums(sec).filter(n=>!has(n)).length,r=SEC.slice(se
 /* ---------- nộp bài: chỉ gửi cho giáo viên, không hiện điểm hay đáp án ---------- */
 let sending=false;
 function finish(auto){
- clearInterval(tick);if(!S.done){S.done=true;S.t1=Math.min(Date.now(),S.t0+ENDS[2]*1000);S.id=S.id||Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+ clearInterval(tick);clearInterval(hb);if(!S.done){S.done=true;S.t1=Math.min(Date.now(),S.t0+ENDS[2]*1000);S.id=S.id||Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
  store();au.pause();if($('dlg').open)$('dlg').close();$('exam').hidden=true;$('login').hidden=true;$('res').hidden=false;
  if(auto)toast('Hết giờ. Bài thi đã được nộp.');
  S.sent?screen('ok'):send();
@@ -300,15 +302,26 @@ function screen(k){
  const M={wait:['Đang gửi bài','Bài làm đang được gửi cho giáo viên. Đừng đóng trang này.'],ok:['Đã nộp bài','Giáo viên đã nhận được bài làm của bạn. Kết quả sẽ do giáo viên thông báo.'],bad:['Chưa gửi được bài','Bài làm vẫn được giữ trên máy này. Kiểm tra mạng rồi bấm Gửi lại.'],none:['Chưa gửi được bài','Trang chưa được nối với Drive của giáo viên. Bài làm vẫn được giữ trên máy này, bạn hãy báo cho giáo viên.']}[k];
  $('rb').innerHTML=`<div class="done"><h1>${M[0]}</h1><p>${M[1]}</p><dl><dt>Họ và tên</dt><dd>${esc(S.ten)}</dd><dt>Đề thi</dt><dd>${D.ten}</dd><dt>Nộp lúc</dt><dd>${new Date(S.t1||Date.now()).toLocaleString('vi-VN')}</dd></dl>${k==='bad'||k==='none'?'<button class="main" data-send>Gửi lại</button>':k==='ok'?'<button class="ok" data-next>Thí sinh khác vào thi</button>':''}</div>`;
 }
+// Gửi phần đã làm về cho giáo viên trong lúc thi, để thoát giữa chừng vẫn còn bài
+let dirty=false,hb=0;
+const bai=nop=>{const all=[0,1,2].flatMap(nums);return {id:S.id,de:D.ma,ten:S.ten,ngaySinh:S.ns,email:S.em,batDau:S.t0,nopLuc:nop?S.t1:Date.now(),trangThai:nop?'nop':'dang',phan:SEC[Math.min(sec,2)].vi,traLoi:Object.fromEntries(all.map(n=>[n,String(S.a[n]||'').trim().slice(0,500)]))}};
+function sync(beacon){
+ const link=(window.LINK_NOP_BAI||'').trim();if(!link||!S||S.done||S.sent)return;
+ dirty=false;const body=JSON.stringify(bai(false));
+ if(beacon&&navigator.sendBeacon&&navigator.sendBeacon(link,new Blob([body],{type:'text/plain;charset=utf-8'})))return;
+ fetch(link,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,keepalive:body.length<60000}).catch(()=>{dirty=true});
+}
+addEventListener('pagehide',()=>sync(true));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')sync(true)});
 async function send(){
  if(sending)return;const link=(window.LINK_NOP_BAI||'').trim();
  if(!link)return screen('none');
- sending=true;screen('wait');
- const all=[0,1,2].flatMap(nums),bai={id:S.id,de:D.ma,ten:S.ten,ngaySinh:S.ns,email:S.em,batDau:S.t0,nopLuc:S.t1,traLoi:Object.fromEntries(all.map(n=>[n,String(S.a[n]||'').trim().slice(0,500)]))};
+ sending=true;screen('wait');clearInterval(hb);
+ const b=bai(true);
  let ok=false;
  for(let i=0;i<3&&!ok;i++){
   if(i)await new Promise(r=>setTimeout(r,2500));
-  try{const q=await fetch(link,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(bai)});ok=(await q.json()).status==='ok'}catch(e){}
+  try{const q=await fetch(link,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)});ok=(await q.json()).status==='ok'}catch(e){}
  }
  sending=false;if(ok){S.sent=true;store()}screen(ok?'ok':'bad');
 }
