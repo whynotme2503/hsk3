@@ -15,10 +15,12 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 [hidden]{display:none!important}
 svg{display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+.sdt{font-size:11.5px;font-weight:600;color:#5f7d4a;white-space:nowrap}
+#login,#res{position:relative}#login>.sdt,#res>.sdt{position:absolute;left:14px;top:9px}
+</style><meta name="format-detection" content="telephone=no"></head><body>
 
 <style>
-#login,#res{font-size:15px}#login{height:100%;overflow:auto;display:grid;place-items:center;padding:20px 16px}
+#login,#res{font-size:15px}#login{height:100%;overflow:auto;display:grid;place-items:center;padding:34px 16px 20px}
 #login form{width:min(460px,100%);background:#fff;border-radius:18px;padding:28px;box-shadow:0 8px 30px #5a5a2a2e}
 #login h1{margin:0 0 4px;font-size:28px;line-height:1.15}
 #login p{margin:0 0 16px;color:var(--mut)}
@@ -30,7 +32,7 @@ svg{display:block}
 .bar{height:6px;border-radius:4px;background:#e4e8df;overflow:hidden;margin:0 0 14px}.bar i{display:block;height:100%;width:0;background:var(--g)}
 #err{color:var(--red);font-weight:600;margin:10px 0 0}
 </style>
-<section id="login"><form id="f">
+<section id="login"><span class="sdt">SĐT: 0799052526</span><form id="f">
 <h1>Thi thử HSK 3</h1><p><b data-ten></b> · 70 câu · 80 phút</p>
 <label>Họ và tên<input id="ten" autocomplete="name" maxlength="60" required></label>
 <label>Ngày sinh (không bắt buộc)<input id="ns" placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric"></label>
@@ -108,7 +110,7 @@ textarea{width:100%;min-height:4.6em;border:1px solid #a9b19f;border-radius:8px;
 @media(max-width:520px){#right{flex-wrap:wrap}#tools{flex:1 0 100%}#tools button{flex:1 1 0;font-size:12.5px}#tools small{display:none}#vol,#sub{flex:1}.card{padding:12px}.pics{grid-template-columns:1fr 1fr}.pics figure{padding:6px 8px}.pics img{height:calc(100px*var(--z))}}
 </style>
 <section id="exam" hidden>
-<header><span class="mark" aria-hidden="true">三</span><span data-ten></span></header>
+<header><span class="mark" aria-hidden="true">三</span><span data-ten></span><span class="sdt">SĐT: 0799052526</span></header>
 <aside id="side" class="col" aria-label="Danh sách câu"><div id="nav" lang="zh-CN"></div><button id="fold" aria-label="Thu gọn danh sách câu">‹</button></aside>
 <main id="mid" class="col"><div id="top"><b id="pt" lang="zh-CN"></b><div id="clk"><span id="cl"></span>&nbsp; <span id="tm" role="timer"></span><div class="bar"><i id="tb"></i></div></div></div><div id="q" lang="zh-CN" tabindex="-1"></div></main>
 <aside id="right" aria-label="Thông tin và công cụ">
@@ -126,10 +128,10 @@ dialog{font-size:14px}dialog h2{margin:0 0 10px;font-size:18px}dialog li{margin-
 .sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:7px;margin:6px 0 14px}.sheet button{position:relative;min-height:46px;border:1px solid #c5ccbd;border-radius:7px;background:#fff;font-weight:600}.sheet .d{background:var(--gl);border-color:#8fb557}.sheet .s::after{content:"★";position:absolute;right:3px;top:-3px;color:#b97e00;font-size:14px}
 .fz{display:flex;align-items:center;justify-content:center;gap:18px;margin:18px 0}.fz button{width:64px;height:56px;border-radius:10px;border:1px solid #a9c77c;background:#fff;font-weight:700}.fz output{min-width:70px;text-align:center;font-size:20px;font-weight:700}
 #toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#2f3648;color:#fff;border-radius:10px;padding:12px 18px;z-index:9;font-weight:600;width:max-content;max-width:calc(100% - 32px)}
-#res{height:100%;overflow:auto;padding:28px 16px 50px}#res>div{max-width:940px;margin:auto}
+#res{height:100%;overflow:auto;padding:34px 16px 50px}#res>div{max-width:940px;margin:auto}
 #res h1{font-size:32px;line-height:1.1;margin:0 0 4px}.done{background:#fff;border-radius:16px;padding:28px;max-width:520px;margin:8vh auto 0}.done h1{font-size:28px!important}.done dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:18px 0 22px}.done dt{color:var(--mut)}.done dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 </style>
-<section id="res" hidden><div id="rb"></div></section>
+<section id="res" hidden><span class="sdt">SĐT: 0799052526</span><div id="rb"></div></section>
 <dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
 
 <script src="config.js"></script><script src="data.js"></script>
